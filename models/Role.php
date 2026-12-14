@@ -20,6 +20,7 @@ class Role
         'service' => 'Servicios',
         'locker' => 'Casilleros',
         'product' => 'Productos',
+        'diet' => 'Alimentación',
         'user' => 'Usuarios',
         'role' => 'Roles',
     ];
