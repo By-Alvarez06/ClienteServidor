@@ -271,12 +271,18 @@ WHERE NOT EXISTS (
 
 INSERT INTO roles (name, description, permissions, status)
 SELECT 'Entrenador',
-       'Gestión operativa de miembros y rutinas de ejercicios.',
-       'member,routine',
+       'Gestión operativa de miembros, rutinas de ejercicios y planes de alimentación.',
+       'member,routine,diet',
        'active'
 WHERE NOT EXISTS (
     SELECT 1 FROM roles WHERE LOWER(name) = LOWER('Entrenador')
 );
+
+UPDATE roles
+   SET description = 'Gestión operativa de miembros, rutinas de ejercicios y planes de alimentación.',
+       permissions = 'member,routine,diet'
+ WHERE LOWER(name) = LOWER('Entrenador')
+   AND permissions = 'member,routine';
 
 INSERT INTO roles (name, description, permissions, status)
 SELECT 'Recepcionista',
