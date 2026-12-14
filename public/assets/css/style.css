@@ -537,6 +537,60 @@ body {
     margin: 0;
 }
 
+/* Estilos Módulo Productos del Gimnasio (006-gym-products) */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.summary-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.summary-card-warning {
+    border-left-color: #d97706;
+}
+
+.summary-card-danger {
+    border-left-color: #dc2626;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+}
+
+.summary-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.badge-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.product-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    background: #ffffff;
+    padding: 1.25rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 1.5rem;
+}
+
 /* Módulo Alimentación - CLIENTE: cuadro semanal de la dieta */
 .table-scroll {
     overflow-x: auto;
@@ -578,3 +632,4 @@ body {
     color: var(--danger-color);
     font-weight: 600;
 }
+

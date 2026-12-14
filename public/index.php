@@ -49,6 +49,7 @@ $controllers = [
     'routine' => 'RoutineController',
     'service' => 'ServiceController',
     'locker' => 'LockerController',
+    'product' => 'ProductController',
     'diet' => 'DietController',
     'user' => 'UserController',
     'role' => 'RoleController',

@@ -50,6 +50,7 @@
                     'logged_out' => 'Sesión cerrada exitosamente',
                     'assigned' => 'Casillero asignado exitosamente',
                     'released' => 'Casillero liberado exitosamente',
+                    'movement_recorded' => 'Movimiento de inventario registrado exitosamente',
                 ];
                 $successText = $messages[(string) $_GET['success']] ?? 'Operación exitosa';
                 echo htmlspecialchars($successText, ENT_QUOTES, 'UTF-8');
@@ -75,6 +76,9 @@
                     'locker_unavailable' => 'El casillero no está disponible',
                     'locker_occupied' => 'El casillero está ocupado. Libérelo primero',
                     'release_failed' => 'El casillero ya estaba libre o no se pudo liberar',
+                    'product_has_movements' => 'No se puede eliminar un producto con historial de movimientos. Márquelo como Inactivo.',
+                    'product_inactive' => 'No se permiten salidas sobre un producto marcado como Inactivo',
+                    'insufficient_stock' => 'El stock disponible es insuficiente para ejecutar este movimiento',
                 ];
                 $errorText = $messages[(string) $_GET['error']] ?? 'Ha ocurrido un error';
                 echo htmlspecialchars($errorText, ENT_QUOTES, 'UTF-8');
