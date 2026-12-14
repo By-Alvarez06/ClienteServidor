@@ -486,3 +486,108 @@ FROM members m
 WHERE m.email = 'juan.perez@email.com'
   AND NOT EXISTS (SELECT 1 FROM lockers l WHERE LOWER(l.locker_number) = 'a-02')
   AND NOT EXISTS (SELECT 1 FROM lockers l WHERE l.member_id = m.id);
+
+-- ============================================================================
+-- Módulo: Gestión de Productos del Gimnasio (006-gym-products - PostgreSQL)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS products (
+    id SERIAL PRIMARY KEY,
+    sku VARCHAR(40) NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    category VARCHAR(60) NOT NULL CHECK (
+        category IN (
+            'Suplementos',
+            'Bebidas',
+            'Indumentaria',
+            'Accesorios',
+            'Equipamiento',
+            'Otros'
+        )
+    ),
+    price DECIMAL(10, 2) NOT NULL CHECK (price >= 0 AND price <= 10000),
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+    min_stock INTEGER NOT NULL DEFAULT 5 CHECK (min_stock >= 0),
+    description TEXT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'inactive')),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_products_sku_lower
+    ON products (LOWER(sku));
+
+CREATE INDEX IF NOT EXISTS idx_products_category_status
+    ON products (category, status);
+
+CREATE INDEX IF NOT EXISTS idx_products_stock
+    ON products (stock, min_stock);
+
+CREATE TABLE IF NOT EXISTS product_movements (
+    id SERIAL PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE RESTRICT,
+    member_id INTEGER NULL REFERENCES members(id) ON DELETE SET NULL,
+    movement_type VARCHAR(20) NOT NULL CHECK (movement_type IN ('in', 'out', 'adjustment')),
+    quantity INTEGER NOT NULL CHECK (quantity <> 0),
+    resulting_stock INTEGER NOT NULL CHECK (resulting_stock >= 0),
+    notes VARCHAR(300) NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_product_movements_product_created
+    ON product_movements (product_id, created_at DESC, id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_product_movements_member_id
+    ON product_movements (member_id);
+
+-- Datos semilla idempotentes: 5 productos iniciales
+INSERT INTO products (sku, name, category, price, stock, min_stock, description, status)
+SELECT 'SUP-001', 'Proteína Whey 2lb', 'Suplementos', 55.00, 14, 5,
+       'Suplemento proteico sabor vainilla en envase de 2 libras.', 'available'
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE LOWER(sku) = LOWER('SUP-001'));
+
+INSERT INTO products (sku, name, category, price, stock, min_stock, description, status)
+SELECT 'BEB-001', 'Bebida Isotónica 500ml', 'Bebidas', 2.50, 4, 10,
+       'Bebida hidratante con electrolitos para recuperación.', 'available'
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE LOWER(sku) = LOWER('BEB-001'));
+
+INSERT INTO products (sku, name, category, price, stock, min_stock, description, status)
+SELECT 'ACC-001', 'Guantes de Entrenamiento Pro', 'Accesorios', 18.00, 0, 4,
+       'Guantes acolchados con soporte para muñeca.', 'available'
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE LOWER(sku) = LOWER('ACC-001'));
+
+INSERT INTO products (sku, name, category, price, stock, min_stock, description, status)
+SELECT 'IND-001', 'Camiseta Dry-Fit Gimnasio', 'Indumentaria', 22.00, 9, 5,
+       'Prenda deportiva transpirable talla M.', 'available'
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE LOWER(sku) = LOWER('IND-001'));
+
+INSERT INTO products (sku, name, category, price, stock, min_stock, description, status)
+SELECT 'SUP-002', 'Creatina Monohidratada 300g', 'Suplementos', 32.00, 6, 4,
+       'Creatina micronizada pura de 300 gramos.', 'inactive'
+WHERE NOT EXISTS (SELECT 1 FROM products WHERE LOWER(sku) = LOWER('SUP-002'));
+
+-- Datos semilla idempotentes: 3 movimientos iniciales
+INSERT INTO product_movements (product_id, member_id, movement_type, quantity, resulting_stock, notes)
+SELECT p.id, NULL, 'in', 16, 16, 'Carga inicial de inventario'
+FROM (SELECT id FROM products WHERE LOWER(sku) = LOWER('SUP-001') LIMIT 1) p
+WHERE NOT EXISTS (
+    SELECT 1 FROM product_movements pm
+    WHERE pm.product_id = p.id AND pm.notes = 'Carga inicial de inventario'
+);
+
+INSERT INTO product_movements (product_id, member_id, movement_type, quantity, resulting_stock, notes)
+SELECT p.id, m.id, 'out', -2, 14, 'Compra en recepción'
+FROM (SELECT id FROM products WHERE LOWER(sku) = LOWER('SUP-001') LIMIT 1) p
+LEFT JOIN (SELECT id FROM members WHERE email = 'juan.perez@email.com' LIMIT 1) m ON TRUE
+WHERE NOT EXISTS (
+    SELECT 1 FROM product_movements pm
+    WHERE pm.product_id = p.id AND pm.notes = 'Compra en recepción'
+);
+
+INSERT INTO product_movements (product_id, member_id, movement_type, quantity, resulting_stock, notes)
+SELECT p.id, NULL, 'in', 4, 4, 'Reposición semanal de refrigerador'
+FROM (SELECT id FROM products WHERE LOWER(sku) = LOWER('BEB-001') LIMIT 1) p
+WHERE NOT EXISTS (
+    SELECT 1 FROM product_movements pm
+    WHERE pm.product_id = p.id AND pm.notes = 'Reposición semanal de refrigerador'
+);
+

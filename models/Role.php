@@ -19,6 +19,7 @@ class Role
         'routine' => 'Rutinas',
         'service' => 'Servicios',
         'locker' => 'Casilleros',
+        'product' => 'Productos',
         'user' => 'Usuarios',
         'role' => 'Roles',
     ];
